@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #050706;
+  --glow-top: #101a10;
+  --card-start: #0e1410;
+  --card-end: #151f16;
+  --accent: #b7ff00;
+  --accent-text: #101800;
+  --text-main: #f4f7f2;
+  --text-secondary: #a4aea5;
+  --border-soft: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-glow: var(--glow-top);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-text);
+  --color-ink: var(--text-main);
+  --color-muted: var(--text-secondary);
+  --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Signature subtle ambient radial backdrop behind the mobile phone shell on desktop */
+.desktop-stage {
+  background:
+    radial-gradient(62% 48% at 50% 0%, rgba(183, 255, 0, 0.08) 0%, rgba(16, 26, 16, 0.55) 38%, rgba(5, 7, 6, 0) 76%),
+    radial-gradient(40% 35% at 85% 90%, rgba(16, 26, 16, 0.5) 0%, rgba(5, 7, 6, 0) 70%),
+    #050706;
+}
+
+/* Authentic mobile app top glow */
+.phone-screen-bg {
+  background:
+    radial-gradient(95% 42% at 50% -6%, #162614 0%, #101a10 38%, #050706 78%),
+    #050706;
+}
+
+/* Mandatory Round 2 card gradient & thin soft border */
+.wl-card {
+  background: linear-gradient(160deg, var(--card-start) 0%, var(--card-end) 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+}
+
+.wl-card-hover {
+  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+}
+.wl-card-hover:hover {
+  border-color: rgba(183, 255, 0, 0.24);
+}
+
+.wl-card-highlight {
+  background: linear-gradient(145deg, rgba(21, 31, 22, 0.96) 0%, rgba(18, 30, 14, 0.96) 100%);
+  border: 1px solid rgba(183, 255, 0, 0.26);
+  border-radius: 18px;
+}
+
+/* Primary button: solid lime, #101800 text, full width, ~14px radius */
+.wl-btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  padding: 0.92rem 1.25rem;
+  transition: transform 140ms ease, box-shadow 180ms ease, filter 140ms ease;
+  box-shadow: 0 8px 28px rgba(183, 255, 0, 0.18);
+  cursor: pointer;
+}
+.wl-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow: 0 10px 32px rgba(183, 255, 0, 0.28);
+  transform: translateY(-1px);
+}
+.wl-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.wl-btn-primary:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Secondary button: dark, nearly transparent, white text, thin light border */
+.wl-btn-secondary {
+  width: 100%;
+  background: rgba(14, 20, 16, 0.55);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.82rem 1.15rem;
+  transition: background 150ms ease, border-color 150ms ease, transform 140ms ease;
+  cursor: pointer;
+}
+.wl-btn-secondary:hover:not(:disabled) {
+  background: rgba(21, 31, 22, 0.8);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.wl-btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Small action: lime pill shape */
+.wl-pill-action {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.76rem;
+  padding: 0.36rem 0.85rem;
+  transition: transform 140ms ease, filter 140ms ease;
+  cursor: pointer;
+}
+.wl-pill-action:hover {
+  filter: brightness(1.06);
+  transform: scale(1.03);
+}
+
+/* Floating glass bottom bar */
+.wl-bottom-bar {
+  background: rgba(12, 18, 13, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Hide scrollbars cleanly inside the phone frame */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle top sheen accent line on hero cards (matches Round 2 deck aesthetic) */
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.card-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(183, 255, 0, 0.45) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.animate-gentle-pulse {
+  animation: gentle-pulse 3.2s ease-in-out infinite;
+}
+
+/* Desktop phone bezel shadow */
+@media (min-width: 640px) {
+  .phone-frame {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 0 0 10px #0a0d0a,
+      0 0 0 11px rgba(255, 255, 255, 0.08),
+      0 40px 90px rgba(0, 0, 0, 0.78),
+      0 0 80px rgba(183, 255, 0, 0.06);
+  }
+}
