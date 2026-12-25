@@ -21,13 +21,24 @@ export function getActiveAiMode(): "gemini" | "groq" | "local-vetted" {
   return "local-vetted";
 }
 
+function extractJsonText(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("```")) {
+    return trimmed
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim();
+  }
+  return trimmed;
+}
+
 async function callGeminiJson(prompt: string): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -35,17 +46,25 @@ async function callGeminiJson(prompt: string): Promise<string | null> {
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.55,
-            maxOutputTokens: 320,
+            maxOutputTokens: 1024,
             responseMimeType: "application/json",
           },
         }),
-        signal: AbortSignal.timeout(7500),
+        signal: AbortSignal.timeout(10000),
       }
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.warn(`[Wayline AI] Gemini HTTP ${res.status}:`, errText.slice(0, 220));
+      return null;
+    }
     const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
-  } catch {
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (!Array.isArray(parts)) return null;
+    const textPart = parts.find((p: { text?: string }) => typeof p?.text === "string");
+    return textPart?.text ? extractJsonText(textPart.text) : null;
+  } catch (err) {
+    console.warn("[Wayline AI] Gemini error:", (err as Error).message);
     return null;
   }
 }
@@ -64,7 +83,7 @@ async function callGroqJson(prompt: string): Promise<string | null> {
       body: JSON.stringify({
         model: "llama-3.1-8b-instant",
         temperature: 0.55,
-        max_tokens: 320,
+        max_tokens: 512,
         response_format: { type: "json_object" },
         messages: [
           {
@@ -75,14 +94,37 @@ async function callGroqJson(prompt: string): Promise<string | null> {
           { role: "user", content: prompt },
         ],
       }),
-      signal: AbortSignal.timeout(7500),
+      signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.warn(`[Wayline AI] Groq HTTP ${res.status}:`, errText.slice(0, 220));
+      return null;
+    }
     const data = await res.json();
-    return data?.choices?.[0]?.message?.content ?? null;
-  } catch {
+    const content = data?.choices?.[0]?.message?.content;
+    return typeof content === "string" ? extractJsonText(content) : null;
+  } catch (err) {
+    console.warn("[Wayline AI] Groq error:", (err as Error).message);
     return null;
   }
+}
+
+async function callBestLlm(
+  prompt: string
+): Promise<{ raw: string; source: "gemini" | "groq" } | null> {
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 10);
+  const hasGroq = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim().length > 10);
+
+  if (hasGemini) {
+    const g = await callGeminiJson(prompt);
+    if (g) return { raw: g, source: "gemini" };
+  }
+  if (hasGroq) {
+    const q = await callGroqJson(prompt);
+    if (q) return { raw: q, source: "groq" };
+  }
+  return null;
 }
 
 const SAFE_DISCLAIMER =
@@ -140,17 +182,10 @@ Rules:
 - Exactly 3 short actionable steps.
 Return JSON with keys: title, whyItFits, steps (array of 3 strings), confidenceTip.`;
 
-  const active = getActiveAiMode();
-  const raw =
-    active === "gemini"
-      ? await callGeminiJson(prompt)
-      : active === "groq"
-        ? await callGroqJson(prompt)
-        : null;
-
-  if (raw) {
+  const llmResult = await callBestLlm(prompt);
+  if (llmResult) {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(llmResult.raw);
       if (
         typeof parsed.title === "string" &&
         typeof parsed.whyItFits === "string" &&
@@ -167,7 +202,7 @@ Return JSON with keys: title, whyItFits, steps (array of 3 strings), confidenceT
           steps: parsed.steps.slice(0, 3).map((s: unknown) => String(s).slice(0, 140)),
           confidenceTip: parsed.confidenceTip.slice(0, 150),
           safetyNote: SAFE_DISCLAIMER,
-          source: active,
+          source: llmResult.source,
         };
       }
     } catch {
@@ -208,26 +243,21 @@ export async function generateCrewInsight(payload: CrewPayload): Promise<Insight
     source: "local-vetted",
   };
 
-  const active = getActiveAiMode();
-  if (active === "local-vetted") return localFallback;
-
   const prompt = `Summarize this group fitness crew calmly with zero pressure, no leaderboards, no medical claims:
 Crew: "${payload.crew.name}", totalMoves=${payload.stats.totalMoves}, movesThisWeek=${payload.stats.movesThisWeek}, bestWindow=${payload.stats.bestWindowLabel}, topActivity=${catLabel}, pausedMember=${pausedMember?.name ?? "none"}.
 Return JSON with keys: headline (<=9 words), observation (<=28 words), nextTinyStep (<=20 words), comeBackDraft (warm 1-sentence cheer, <=20 words).`;
 
-  const raw =
-    active === "gemini" ? await callGeminiJson(prompt) : await callGroqJson(prompt);
-
-  if (raw) {
+  const llmResult = await callBestLlm(prompt);
+  if (llmResult) {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(llmResult.raw);
       if (parsed.headline && parsed.observation && parsed.nextTinyStep && parsed.comeBackDraft) {
         return {
           headline: String(parsed.headline).slice(0, 90),
           observation: String(parsed.observation).slice(0, 200),
           nextTinyStep: String(parsed.nextTinyStep).slice(0, 160),
           comeBackDraft: String(parsed.comeBackDraft).slice(0, 140),
-          source: active,
+          source: llmResult.source,
         };
       }
     } catch {

@@ -36,7 +36,12 @@ export function LivingLine3D({
   const pointerRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, active: false });
   const burstRef = useRef(0);
   const screenCoordsRef = useRef<Array<{ x: number; y: number; point: LivingLinePoint }>>([]);
+  const selectedRef = useRef<LivingLinePoint | null>(null);
   const [selected, setSelected] = useState<LivingLinePoint | null>(null);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     if (pulseTrigger > 0) {
@@ -261,7 +266,7 @@ export function LivingLine3D({
       for (let i = 0; i < coords.length; i++) {
         const c = coords[i];
         const isLast = i === coords.length - 1;
-        const isSelected = selected?.dayKey === c.point.dayKey;
+        const isSelected = selectedRef.current?.dayKey === c.point.dayKey;
 
         if (c.point.kind === "move") {
           ctx.beginPath();
@@ -349,7 +354,7 @@ export function LivingLine3D({
       cancelAnimationFrame(animId);
       observer.disconnect();
     };
-  }, [points, height, compact, selected]);
+  }, [points, height, compact]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

@@ -24,7 +24,7 @@ Most fitness apps trap beginners with brittle streaks (miss 1 day → reset to 0
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide Icons, `Manrope` font (`next/font/google`), custom HTML5 Canvas 3D Living Line & PNG Poster renderer
 - **Backend:** Next.js API Routes + Server Actions, Zod validation
 - **Database:** MongoDB Atlas via Mongoose (`src/lib/models.ts`) — with seamless zero-crash pre-seeded fallback when `MONGODB_URI` isn't set
-- **AI Engine:** Google Gemini API (`gemini-2.0-flash`) / Groq API (`llama-3.1-8b-instant`) with strict JSON schema + vetted beginner movement bank + safety keyword guardrails
+- **AI Engine:** Google Gemini API (`gemini-3.5-flash`) / Groq API (`llama-3.1-8b-instant`) with strict JSON schema + vetted beginner movement bank + safety keyword guardrails
 - **Deployment:** Vercel-ready
 
 ---
@@ -49,13 +49,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). It works immediately even with **zero environment variables configured** — you land straight inside the playable `WAY-DEMO` crew.
-
-### Optional: Seed MongoDB Atlas
-
-```bash
-MONGODB_URI="mongodb+srv://..." npm run seed
-```
+Open [http://localhost:3000](http://localhost:3000). It works immediately even with **zero environment variables configured** — you land straight inside the playable `WAY-DEMO` crew (and auto-seeds MongoDB Atlas automatically on first request once `MONGODB_URI` is set).
 
 ### Production Build Check
 
@@ -92,14 +86,6 @@ Server Actions live in `src/app/actions.ts`.
 - [`docs/MULTI_AGENT_BRAINSTORM.md`](docs/MULTI_AGENT_BRAINSTORM.md) — 4-agent debate synthesis
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — ≤3-minute demo video script
 
----
-
-## Deploying to Vercel
-
-1. Push this repo to GitHub.
-2. Import into [Vercel](https://vercel.com) (zero extra config needed).
-3. Add optional Environment Variables (`MONGODB_URI`, `GEMINI_API_KEY`, `GROQ_API_KEY`).
-4. Deploy — the live link opens straight into the app with no login wall.
 
 ---
 

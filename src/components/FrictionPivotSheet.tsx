@@ -51,6 +51,7 @@ export function FrictionPivotSheet({
   const [duration, setDuration] = useState<DurationOption>(5);
   const [extraNote, setExtraNote] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<PivotSuggestion | null>(null);
   const [timerSec, setTimerSec] = useState<number | null>(null);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -78,6 +79,7 @@ export function FrictionPivotSheet({
 
   const handleGenerate = async () => {
     setLoading(true);
+    setErrorMsg(null);
     setTimerRunning(false);
     setTimerSec(null);
     try {
@@ -89,7 +91,11 @@ export function FrictionPivotSheet({
       if (res.ok) {
         const data = (await res.json()) as PivotSuggestion;
         setResult(data);
+      } else {
+        setErrorMsg("Could not build a suggestion just now. Please try again.");
       }
+    } catch {
+      setErrorMsg("Network issue — please retry in a moment.");
     } finally {
       setLoading(false);
     }
@@ -101,16 +107,19 @@ export function FrictionPivotSheet({
     return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
   };
 
-  const engineLabel =
-    result?.source === "gemini"
+  const engineLabel = result
+    ? result.source === "gemini"
       ? "Gemini AI · Vetted"
-      : result?.source === "groq"
+      : result.source === "groq"
         ? "Groq AI · Vetted"
-        : aiMode === "gemini"
-          ? "Gemini AI ready"
-          : aiMode === "groq"
-            ? "Groq AI ready"
-            : "Vetted safe engine";
+        : result.isSafetyHalt
+          ? "Safety gate · Local"
+          : "Vetted safe engine"
+    : aiMode === "gemini"
+      ? "Gemini AI ready"
+      : aiMode === "groq"
+        ? "Groq AI ready"
+        : "Vetted safe engine";
 
   return (
     <AnimatePresence>
@@ -221,10 +230,15 @@ export function FrictionPivotSheet({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1.5">
+                  <label
+                    htmlFor="pivot-extra-note"
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1.5"
+                  >
                     Anything else? (optional)
                   </label>
                   <input
+                    id="pivot-extra-note"
+                    name="extraNote"
                     type="text"
                     value={extraNote}
                     onChange={(e) => setExtraNote(e.target.value)}
@@ -241,6 +255,10 @@ export function FrictionPivotSheet({
                   </span>
                   <span>{engineLabel}</span>
                 </div>
+
+                {errorMsg && (
+                  <p className="text-[11.5px] text-[#F5C26B]">{errorMsg}</p>
+                )}
 
                 <button
                   type="button"

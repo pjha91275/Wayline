@@ -284,10 +284,15 @@ export function LogMoveSheet({
 
             {/* Optional 1-line note */}
             <div className="mt-4">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1.5">
+              <label
+                htmlFor="log-move-note"
+                className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1.5"
+              >
                 Tiny note (optional)
               </label>
               <input
+                id="log-move-note"
+                name="note"
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}

@@ -8,7 +8,7 @@ Transparency on **how AI was used**, **key prompts**, **in-app AI architecture**
 
 - **Multi-agent AI brainstorming (Antigravity subagents):** Four specialized agents running in parallel mirroring Slide 13 of the Round 2 guide (*Behavioral Researcher*, *Product Lead*, *Growth Strategist*, *Devil's Advocate Critic*).
 - **Code generation & full-stack prototyping:** Antigravity agentic coding workflow (Next.js 15, TypeScript, Tailwind CSS v4, Mongoose, Zod, Framer Motion, HTML5 Canvas 3D).
-- **In-app AI engine:** Server-side Google Gemini API (`gemini-2.0-flash`) with Groq (`llama-3.1-8b-instant`) fallback and a curated deterministic local safety bank so the live demo works reliably even without API keys.
+- **In-app AI engine:** Server-side Google Gemini API (`gemini-3.5-flash`) with Groq (`llama-3.1-8b-instant`) fallback and a curated deterministic local safety bank so the live demo works reliably even without API keys.
 
 ---
 

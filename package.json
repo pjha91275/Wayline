@@ -8,8 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "seed": "node --experimental-strip-types scripts/seed.ts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "framer-motion": "^12.6.0",

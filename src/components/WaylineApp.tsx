@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
@@ -58,6 +58,12 @@ export function WaylineApp({
   );
   const [pulseTrigger, setPulseTrigger] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [tab]);
 
   // Sheets
   const [logOpen, setLogOpen] = useState(false);
@@ -87,9 +93,21 @@ export function WaylineApp({
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => {
-      setToast((curr) => (curr === msg ? null : curr));
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
     }, 2800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   // Load saved crew/member from localStorage for returning visitors (no login wall!)
@@ -223,7 +241,11 @@ export function WaylineApp({
         setOpenSparkPickerId(null);
         setPulseTrigger((v) => v + 1);
         showToast(`Sent "${message}"`);
+      } else {
+        showToast("Could not send spark right now.");
       }
+    } catch {
+      showToast("Connection issue — please retry.");
     } finally {
       setSparkingMoveId(null);
     }
@@ -234,16 +256,44 @@ export function WaylineApp({
       typeof window !== "undefined" ? window.location.origin : "";
     const url = `${base}/?join=${encodeURIComponent(payload.crew.code)}`;
     const shareText = `Join our Wayline crew "${payload.crew.name}" (${payload.crew.code}) — no signup, no pressure, every small move counts equally: ${url}`;
+    let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareText);
+        await Promise.race([
+          navigator.clipboard.writeText(shareText),
+          new Promise((_, reject) =>
+            window.setTimeout(() => reject(new Error("timeout")), 800)
+          ),
+        ]);
+        copied = true;
       }
-      setCopiedInvite(true);
-      showToast("Invite link copied — share in WhatsApp!");
-      setTimeout(() => setCopiedInvite(false), 2600);
     } catch {
-      showToast(`Code: ${payload.crew.code}`);
+      copied = false;
     }
+
+    if (!copied && typeof document !== "undefined") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = shareText;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        copied = false;
+      }
+    }
+
+    setCopiedInvite(true);
+    showToast(
+      copied
+        ? "Invite link copied — share in WhatsApp!"
+        : `Share code: ${payload.crew.code}`
+    );
+    window.setTimeout(() => setCopiedInvite(false), 3000);
   };
 
   const handleTogglePause = async () => {
@@ -270,7 +320,11 @@ export function WaylineApp({
             ? "Life Pause on — your line waits calmly."
             : "Welcome back! Ready whenever you are."
         );
+      } else {
+        showToast("Could not update pause status.");
       }
+    } catch {
+      showToast("Connection issue — please retry.");
     } finally {
       setUpdatingPause(false);
     }
@@ -355,7 +409,10 @@ export function WaylineApp({
         )}
 
         {/* Main Scrollable Screen Content */}
-        <main className="flex-1 overflow-y-auto no-scrollbar px-5 pb-28">
+        <main
+          ref={mainScrollRef}
+          className="flex-1 overflow-y-auto no-scrollbar px-5 pb-28"
+        >
           <AnimatePresence mode="wait">
             {/* ==================== TAB 1: TRAIL (HOME) ==================== */}
             {tab === "trail" && (
@@ -365,13 +422,13 @@ export function WaylineApp({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="space-y-4 pt-1"
+                className="space-y-3 pt-0.5"
               >
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B7FF00]">
                     Every rep moves us forward
                   </p>
-                  <h1 className="text-[28px] leading-[1.12] font-extrabold tracking-tight text-[#F4F7F2] mt-1">
+                  <h1 className="text-[24px] leading-[1.15] font-extrabold tracking-tight text-[#F4F7F2] mt-0.5">
                     {activeMovesCount > 0
                       ? "Your crew's line is glowing today"
                       : "One small step lifts the line"}
@@ -404,7 +461,7 @@ export function WaylineApp({
                   <LivingLine3D
                     points={payload.livingLine}
                     pulseTrigger={pulseTrigger}
-                    height={196}
+                    height={168}
                   />
 
                   {/* Soft milestone progress rail */}
@@ -558,7 +615,10 @@ export function WaylineApp({
                         <div className="text-[12.5px] font-bold text-[#F4F7F2] truncate">
                           {m.name}
                         </div>
-                        <div className="text-[10px] text-[#A4AEA5] truncate">
+                        <div
+                          className="text-[10px] text-[#A4AEA5] truncate"
+                          suppressHydrationWarning
+                        >
                           {m.city}
                           {clock ? ` · ${clock}` : ""}
                         </div>
@@ -935,6 +995,9 @@ export function WaylineApp({
                   </div>
                   {!activeMember?.isPaused && (
                     <input
+                      id="pause-reason"
+                      name="pauseReason"
+                      aria-label="Optional pause note"
                       value={pauseReason}
                       onChange={(e) => setPauseReason(e.target.value)}
                       maxLength={80}

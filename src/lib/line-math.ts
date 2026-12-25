@@ -160,10 +160,10 @@ export function buildCrewStats(crew: CrewDTO, moves: MoveDTO[], members: MemberD
   const totalMoves = realMoves.length;
   const totalRestDays = moves.filter((m) => m.kind === "rest").length;
   const nextMilestone = getNextMilestone(totalMoves, crew.milestoneTarget);
-  const prevMilestone =
-    [...MILESTONE_STEPS].reverse().find((s) => s < nextMilestone && s <= totalMoves) ?? 0;
-  const span = Math.max(1, nextMilestone - prevMilestone);
-  const progressPct = Math.min(100, Math.round(((totalMoves - prevMilestone) / span) * 100));
+  const progressPct = Math.min(
+    100,
+    Math.round((totalMoves / Math.max(1, nextMilestone)) * 100)
+  );
 
   const todayKey = getDayKey(new Date());
   const movesToday = realMoves.filter((m) => m.dayKey === todayKey).length;

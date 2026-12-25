@@ -245,10 +245,15 @@ export function CrewSwitchSheet({
             {mode === "create" && (
               <form onSubmit={handleCreate} className="mt-4 space-y-3">
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                  <label
+                    htmlFor="create-crew-name"
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                  >
                     Crew name
                   </label>
                   <input
+                    id="create-crew-name"
+                    name="crewName"
                     value={crewName}
                     onChange={(e) => setCrewName(e.target.value)}
                     placeholder="e.g., Sunday Walk Club"
@@ -258,10 +263,15 @@ export function CrewSwitchSheet({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                    <label
+                      htmlFor="create-your-name"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                    >
                       Your name
                     </label>
                     <input
+                      id="create-your-name"
+                      name="creatorName"
                       value={yourName}
                       onChange={(e) => setYourName(e.target.value)}
                       placeholder="e.g., Aarav"
@@ -270,10 +280,15 @@ export function CrewSwitchSheet({
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                    <label
+                      htmlFor="create-city"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                    >
                       City (optional)
                     </label>
                     <input
+                      id="create-city"
+                      name="city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="e.g., Jaipur"
@@ -292,10 +307,15 @@ export function CrewSwitchSheet({
             {mode === "join" && (
               <form onSubmit={handleJoin} className="mt-4 space-y-3">
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                  <label
+                    htmlFor="join-code"
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                  >
                     Invite code
                   </label>
                   <input
+                    id="join-code"
+                    name="joinCode"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="e.g., WAY-DEMO"
@@ -305,10 +325,15 @@ export function CrewSwitchSheet({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                    <label
+                      htmlFor="join-your-name"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                    >
                       Your name
                     </label>
                     <input
+                      id="join-your-name"
+                      name="name"
                       value={yourName}
                       onChange={(e) => setYourName(e.target.value)}
                       placeholder="First name"
@@ -317,10 +342,15 @@ export function CrewSwitchSheet({
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1">
+                    <label
+                      htmlFor="join-city"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#A4AEA5] block mb-1"
+                    >
                       City (optional)
                     </label>
                     <input
+                      id="join-city"
+                      name="city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="e.g., London"

@@ -123,13 +123,17 @@ export function MilestonePoster({ payload }: { payload: CrewPayload }) {
     ctx.font = "700 26px Manrope, system-ui, sans-serif";
     ctx.fillText("Join our line — zero login required.", 112, 1252);
 
-    const link = document.createElement("a");
-    link.download = `wayline-${payload.crew.code.toLowerCase()}-milestone.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2600);
+    try {
+      const link = document.createElement("a");
+      link.download = `wayline-${payload.crew.code.toLowerCase()}-milestone.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3500);
+    }
   };
 
   return (

@@ -69,9 +69,29 @@ async function ensureMongoDemoSeeded(): Promise<void> {
   if (existing) return;
 
   const seed = buildSeedData();
-  await CrewModel.create(seed.crew);
-  await MemberModel.insertMany(seed.members, { ordered: false });
-  await MoveModel.insertMany(seed.moves, { ordered: false });
+  try {
+    await CrewModel.findOneAndUpdate(
+      { code: DEMO_CREW_CODE },
+      { $setOnInsert: seed.crew },
+      { upsert: true, new: true }
+    );
+    await MemberModel.bulkWrite(
+      seed.members.map((m) => ({
+        updateOne: { filter: { id: m.id }, update: { $setOnInsert: m }, upsert: true },
+      }))
+    );
+    await Promise.all(
+      seed.moves.map((mv) =>
+        MoveModel.findOneAndUpdate(
+          { id: mv.id },
+          { $setOnInsert: mv },
+          { upsert: true }
+        )
+      )
+    );
+  } catch (err) {
+    console.warn("[Wayline] Demo seed race safely ignored:", (err as Error).message);
+  }
 }
 
 export async function getStorageHealth(): Promise<"mongodb" | "local-demo"> {
@@ -211,6 +231,17 @@ export async function createCrew(input: {
   if (isMongoConfigured()) {
     try {
       await connectMongo();
+      // Retry invite code if collision occurs on unique index
+      let uniqueCode = code;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const exists = await CrewModel.exists({ code: uniqueCode });
+        if (!exists) break;
+        uniqueCode =
+          attempt < 5
+            ? generateCrewCode(input.crewName)
+            : `${generateCrewCode(input.crewName)}${Math.floor(Math.random() * 90 + 10)}`;
+      }
+      crew.code = uniqueCode;
       await CrewModel.create(crew);
       await MemberModel.create(member);
       const payload = await getCrewByCode(crew.code);
@@ -243,13 +274,38 @@ export async function joinCrew(input: {
       const crewDoc = await CrewModel.findOne({ code: normalizedCode }).lean();
       if (!crewDoc) return null;
 
-      const existingCount = await MemberModel.countDocuments({ crewId: crewDoc.id });
+      // Re-attach to existing member if same name (case-insensitive) rejoins
+      const existingMembers = await MemberModel.find({ crewId: crewDoc.id }).lean();
+      const trimmedName = input.name.trim();
+      const match = existingMembers.find(
+        (m) => m.name.trim().toLowerCase() === trimmedName.toLowerCase()
+      );
+      if (match) {
+        const member: MemberDTO = {
+          id: match.id,
+          crewId: match.crewId,
+          name: match.name,
+          initials: match.initials,
+          avatarColor: match.avatarColor,
+          city: match.city,
+          timezone: match.timezone,
+          goalStyle: match.goalStyle,
+          isPaused: Boolean(match.isPaused),
+          pauseReason: match.pauseReason ?? null,
+          pausedAt: match.pausedAt ?? null,
+          isGuestDemo: Boolean(match.isGuestDemo),
+          createdAt: match.createdAt,
+        };
+        const payload = await getCrewByCode(crewDoc.code);
+        return { payload, member };
+      }
+
       const member: MemberDTO = {
         id: cleanId("mem"),
         crewId: crewDoc.id,
-        name: input.name.trim(),
-        initials: getInitials(input.name),
-        avatarColor: AVATAR_COLORS[existingCount % AVATAR_COLORS.length],
+        name: trimmedName,
+        initials: getInitials(trimmedName),
+        avatarColor: AVATAR_COLORS[existingMembers.length % AVATAR_COLORS.length],
         city: input.city?.trim() || "Home",
         timezone: input.timezone || "UTC",
         goalStyle: input.goalStyle?.trim() || "Showing up without pressure",
@@ -271,13 +327,25 @@ export async function joinCrew(input: {
   const crew = store.crews.find((c) => c.code === normalizedCode);
   if (!crew) return null;
 
-  const existingCount = store.members.filter((m) => m.crewId === crew.id).length;
+  const existingMembers = store.members.filter((m) => m.crewId === crew.id);
+  const trimmedName = input.name.trim();
+  const existingMatch = existingMembers.find(
+    (m) => m.name.trim().toLowerCase() === trimmedName.toLowerCase()
+  );
+  if (existingMatch) {
+    const moves = store.moves.filter((mv) => mv.crewId === crew.id);
+    return {
+      payload: toCrewPayload(crew, existingMembers, moves, "local-demo"),
+      member: existingMatch,
+    };
+  }
+
   const member: MemberDTO = {
     id: cleanId("mem"),
     crewId: crew.id,
-    name: input.name.trim(),
-    initials: getInitials(input.name),
-    avatarColor: AVATAR_COLORS[existingCount % AVATAR_COLORS.length],
+    name: trimmedName,
+    initials: getInitials(trimmedName),
+    avatarColor: AVATAR_COLORS[existingMembers.length % AVATAR_COLORS.length],
     city: input.city?.trim() || "Home",
     timezone: input.timezone || "UTC",
     goalStyle: input.goalStyle?.trim() || "Showing up without pressure",
@@ -417,10 +485,11 @@ export async function addSparkToMove(input: {
   if (isMongoConfigured()) {
     try {
       await connectMongo();
-      await MoveModel.updateOne(
+      const res = await MoveModel.updateOne(
         { id: input.moveId },
         { $push: { sparks: spark } }
       );
+      if (res.matchedCount === 0) return null;
       return getCrewByCode(input.crewCode);
     } catch (err) {
       console.warn("[Wayline] Mongo addSpark fallback:", (err as Error).message);
@@ -448,10 +517,11 @@ export async function toggleMemberPause(input: {
   if (isMongoConfigured()) {
     try {
       await connectMongo();
-      await MemberModel.updateOne(
+      const res = await MemberModel.updateOne(
         { id: input.memberId },
         { $set: { isPaused: input.isPaused, pauseReason, pausedAt } }
       );
+      if (res.matchedCount === 0) return null;
       return getCrewByCode(input.crewCode);
     } catch (err) {
       console.warn("[Wayline] Mongo pause fallback:", (err as Error).message);
