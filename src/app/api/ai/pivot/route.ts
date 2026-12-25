@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateFrictionPivot } from "@/lib/ai-coach";
 
+export const maxDuration = 30;
+
 const PivotSchema = z.object({
   mood: z.enum(["low_energy", "short_time", "nervous_gym", "ready"]),
   place: z.enum(["home", "outdoors", "gym"]),

@@ -27,7 +27,7 @@ Most fitness apps trap beginners with brittle streaks (miss 1 day → reset to 0
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide Icons, `Manrope` font (`next/font/google`), custom HTML5 Canvas 3D Living Line & PNG Poster renderer
 - **Backend:** Next.js API Routes + Server Actions, Zod validation
 - **Database:** MongoDB Atlas via Mongoose (`src/lib/models.ts`) — with seamless zero-crash pre-seeded fallback when `MONGODB_URI` isn't set
-- **AI Engine:** Google Gemini API (`gemini-3.5-flash`) / Groq API (`llama-3.1-8b-instant`) with strict JSON schema + vetted beginner movement bank + safety keyword guardrails
+- **AI Engine:** Google Gemini API (`gemini-3.5-flash`) / Groq API (`openai/gpt-oss-20b`) with strict JSON schema + vetted beginner movement bank + safety keyword guardrails
 - **Deployment:** Vercel-ready
 
 ---

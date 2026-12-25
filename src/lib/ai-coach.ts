@@ -48,9 +48,12 @@ async function callGeminiJson(prompt: string): Promise<string | null> {
             temperature: 0.55,
             maxOutputTokens: 1024,
             responseMimeType: "application/json",
+            thinkingConfig: {
+              thinkingLevel: "MINIMAL",
+            },
           },
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(18000),
       }
     );
     if (!res.ok) {
@@ -61,7 +64,11 @@ async function callGeminiJson(prompt: string): Promise<string | null> {
     const data = await res.json();
     const parts = data?.candidates?.[0]?.content?.parts;
     if (!Array.isArray(parts)) return null;
-    const textPart = parts.find((p: { text?: string }) => typeof p?.text === "string");
+    // Skip Gemini 3+ internal thought parts and grab the actual JSON response text
+    const textPart = parts.find(
+      (p: { text?: string; thought?: boolean }) =>
+        typeof p?.text === "string" && !p.thought
+    );
     return textPart?.text ? extractJsonText(textPart.text) : null;
   } catch (err) {
     console.warn("[Wayline AI] Gemini error:", (err as Error).message);
@@ -81,9 +88,9 @@ async function callGroqJson(prompt: string): Promise<string | null> {
         Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
+        model: "openai/gpt-oss-20b",
         temperature: 0.55,
-        max_tokens: 512,
+        max_tokens: 1024,
         response_format: { type: "json_object" },
         messages: [
           {
