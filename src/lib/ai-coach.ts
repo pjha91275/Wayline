@@ -53,7 +53,7 @@ async function callGeminiJson(prompt: string): Promise<string | null> {
             },
           },
         }),
-        signal: AbortSignal.timeout(18000),
+        signal: AbortSignal.timeout(3000),
       }
     );
     if (!res.ok) {
