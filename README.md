@@ -3,6 +3,9 @@
 > A guilt-free group fitness companion built around **The Living Line**.  
 > Walks, home yoga, chair stretches, dance breaks, and gym sessions all count equally as **1 Move Forward**. No login wall. No fines. No shaming leaderboards.
 
+**Live Demo:** https://waylinefit.vercel.app  
+**GitHub Repository:** https://github.com/pjha91275/Wayline
+
 Built for the **SKG Real Estate Developers LLP — AI Product Development & Agentic AI Internship (Round 2 Challenge)**.
 
 ---
