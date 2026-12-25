@@ -87,7 +87,6 @@ Server Actions live in `src/app/actions.ts`.
 - [`docs/ONE_PAGE_NOTE.md`](docs/ONE_PAGE_NOTE.md) — Executive 1-page product & pain-point note
 - [`docs/AI_NOTES.md`](docs/AI_NOTES.md) — Honest AI usage, key prompts, human decisions & fixes
 - [`docs/MULTI_AGENT_BRAINSTORM.md`](docs/MULTI_AGENT_BRAINSTORM.md) — 4-agent debate synthesis
-- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — ≤3-minute demo video script
 
 
 ---

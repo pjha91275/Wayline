@@ -14,6 +14,21 @@ Transparency on **how AI was used**, **key prompts**, **in-app AI architecture**
 
 ## 2. Key Prompts Used During Development
 
+### A. My Key Prompts (Human Direction & Iteration)
+
+1. **Core Problem & Inclusivity Brief:**  
+   *"Use multiple AI agents to brainstorm the real pain points of why people fail to stay consistent — both fitness-app users and non-app users who start walks, home yoga, or gym on their own. Design for all ages, genders, and countries (India, US, UK), including nervous first-time gym-goers and people who never go to a gym. Filter peer ideas into what is feasible instead of building a messy feature dump."*
+2. **Design & Full-Stack Direction:**  
+   *"Make the UI distinct from conventional fitness apps with subtle, visible 3D graphics while staying completely functional end-to-end. Tech stack: Next.js (TypeScript, Tailwind CSS), API routes + Server Actions, MongoDB Atlas, Gemini/Groq API, Vercel deployment, plus a strong original brand name, logo, and favicon."*
+3. **Model & Production Reliability Prompts:**  
+   *"Switch the Gemini model to `gemini-3.5-flash`."*  
+   *"Both Gemini and Groq are not working in production — check the Vercel logs and fix them."* *(Led to discovering `thinkingLevel: "MINIMAL"` for Gemini 3.5 Flash, replacing deprecated Groq `llama-3.1-8b-instant` with `openai/gpt-oss-20b`, adding `maxDuration = 30`, and tightening Gemini failover timeout to `6.5s`.)*
+4. **End-to-End QA & Cleanup Prompts:**  
+   *"Perform all tests using scripts as well as manually visiting the local site and the hosted site (`https://waylinefit.vercel.app`) to verify every feature works; if not, fix it."* *(Caught 6 real bugs locally + verified `18/18` API checks, desktop/mobile layouts, and live MongoDB Atlas + Groq failover.)*  
+   *"Remove temporary `scripts/` folder, clean leftover QA records from MongoDB Atlas, and update `README.md` with Live Demo & GitHub links."*
+
+### B. Multi-Agent Brainstorm Prompts (Delegated Roles)
+
 1. **Behavioral Research Agent:**  
    *"Diagnose the real root pain points of why both fitness-app users (Strava, MyFitnessPal, Cult, NTC) and non-app users quit across all demographics — 58yo walker in Jaipur, 20yo nervous first-timer in London, busy 35yo parent. Identify what brings someone back on Day 2, Day 7, and after a missed day without guilt."*
 2. **Product Lead Agent:**  

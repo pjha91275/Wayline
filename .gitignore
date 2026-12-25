@@ -31,3 +31,6 @@ Thumbs.db
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private local demo recording script
+docs/DEMO_SCRIPT.md
