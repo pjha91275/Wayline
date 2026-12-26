@@ -6,8 +6,8 @@ Transparency on **how AI was used**, **key prompts**, **in-app AI architecture**
 
 ## 1. Tools Used
 
-- **Multi-agent AI brainstorming (Antigravity subagents):** Four specialized agents running in parallel mirroring Slide 13 of the Round 2 guide (*Behavioral Researcher*, *Product Lead*, *Growth Strategist*, *Devil's Advocate Critic*).
-- **Code generation & full-stack prototyping:** Antigravity agentic coding workflow (Next.js 15, TypeScript, Tailwind CSS v4, Mongoose, Zod, Framer Motion, HTML5 Canvas 3D).
+- **Primary AI Development Agent:** The built-in **Antigravity agent** inside the **Google Antigravity IDE** — used for architecture, full-stack coding (Next.js 15, TypeScript, Tailwind CSS v4, Mongoose, Zod, Framer Motion, HTML5 Canvas 3D), debugging, QA fixes, and documentation.
+- **Multi-Agent AI Brainstorming (4 Subagents):** The Antigravity agent created and ran **4 specialized subagents in parallel** mirroring Slide 13 of the Round 2 guide (*Behavioral Researcher*, *Product Lead*, *Growth Strategist*, and *Devil's Advocate Critic*), plus a **Browser QA subagent** for end-to-end visual and interactive verification in Chrome.
 - **In-app AI engine:** Server-side Google Gemini API (`gemini-3.5-flash`) with Groq (`openai/gpt-oss-20b`) fallback and a curated deterministic local safety bank so the live demo works reliably even without API keys.
 
 ---
